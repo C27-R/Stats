@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bonos NFL 2026</title>
+<meta name="description" content="Probabilidad de que cada jugador cobre su bono de contrato, con capa de riesgo estilo Burry y bitácora de tickets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --turf:#0d5c2f;--turf2:#0a4a26;--chalk:#f4f7f2;--acc:#ffd60a;--red:#d62839;--win:#138a43;
+  --bg:#fff;--bg2:#f1f5ef;--ink:#0e1a12;--mute:#55635a;--line:#d9e2db;--card:#fff;
+  --s2:#138a43;--s3:#5fb586;--s4:#a9d8bc;--trk:#e6ece7}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#07150d;--bg2:#0c1f14;--ink:#e8efe9;--mute:#9db0a3;--line:#1f3a2a;--card:#0f2418;
+  --s2:#2fbf6b;--s3:#2a8f55;--s4:#1f6b41;--trk:#173324;--win:#3ccf7a;--red:#ff5a6a}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.05;letter-spacing:.2px}
+h2{font-size:clamp(28px,4.2vw,40px);margin:0 0 8px}
+h3{font-size:22px;margin:0 0 6px}
+p{margin:0 0 12px}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+.alt{background:var(--bg2)}
+.lead{color:var(--mute);max-width:68ch}
+small,.mute{color:var(--mute)}
+
+/* cancha */
+.turf{background:var(--turf);color:var(--chalk);padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
+.turf .mute,.turf small{color:#cfe3d5}
+.kicker{font-size:15px;font-weight:600;color:var(--acc);margin:0 0 6px}
+#hallazgo{font-size:clamp(32px,5.6vw,52px);margin:0 0 10px;max-width:22ch}
+#sub{color:#cfe3d5;max-width:62ch}
+.field{position:relative;margin:22px 0 8px;border:2px solid rgba(255,255,255,.85);border-radius:4px;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(255,255,255,.55) calc(10% - 2px) 10%) 0 0/92% 100% no-repeat,
+  repeating-linear-gradient(90deg,var(--turf) 0 10%,var(--turf2) 10% 20%) 0 0/92% 100% no-repeat;overflow:hidden}
+.field::after{content:"";position:absolute;top:0;right:0;bottom:0;width:8%;background:repeating-linear-gradient(135deg,#0b5129 0 8px,#09441f 8px 16px);
+  border-left:2px solid #fff;display:grid;place-items:center;font:700 14px "Barlow Condensed",sans-serif;writing-mode:vertical-rl;color:var(--acc)}
+.lane{position:relative;height:56px;border-bottom:1px dashed rgba(255,255,255,.28)}
+.lane:last-child{border-bottom:0}
+.lane .nm{position:absolute;left:10px;top:6px;font-size:14px;font-weight:600;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.5);max-width:60%;overflow:hidden;text-overflow:ellipsis}
+.lane .ball{position:absolute;bottom:8px;transform:translateX(-15px);display:flex;align-items:center;gap:6px}
+.lane .ball svg{width:30px;height:20px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.45))}
+.lane .ball b{font:700 18px "Barlow Condensed",sans-serif;color:var(--acc);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.yards{position:relative;height:20px;font:700 14px "Barlow Condensed",sans-serif;color:#e2efe6}
+.yards span{position:absolute;top:0;transform:translateX(-50%)}
+.yards span:first-child{transform:none}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px 24px;margin-top:22px}
+.fig .num{font-size:clamp(28px,4vw,38px);display:block}
+.turf .fig .num{color:#fff}
+.fig small{display:block;line-height:1.3}
+
+/* navegación */
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;
+  padding:6px max(5vw,16px,env(safe-area-inset-right,0px)) 6px max(5vw,16px,env(safe-area-inset-left,0px))}
+nav.tabs a{flex:none;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav.tabs a:hover,nav.tabs a:focus-visible{background:var(--bg2)}
+
+/* lista de bonos */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;margin:6px 0 14px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--turf);color:#fff}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:8px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.row{border-top:1px solid var(--line)}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row summary{list-style:none;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 72px;gap:12px;align-items:center;padding:12px 4px;cursor:pointer}
+.row summary::-webkit-details-marker{display:none}
+.row summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.who b{font-size:17px}
+.who small{display:block;line-height:1.3}
+.tm{font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;color:var(--mute)}
+.trk{display:flex;height:14px;background:var(--trk);border-radius:3px;overflow:hidden}
+.s{display:block;height:100%}
+.s1{background:var(--acc)}.s2{background:var(--s2)}.s3{background:var(--s3)}.s4{background:var(--s4)}
+.pc{text-align:right}
+.pc b{font:700 24px "Barlow Condensed",sans-serif;display:block}
+.pc small{font-size:13px;line-height:1.2;display:block}
+.done .pc b{color:var(--win)}
+.det{padding:4px 4px 18px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:0 0 12px}
+.facts dt{font-size:13px;color:var(--mute)}
+.facts dd{margin:0;font-weight:600}
+.weeks{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.weeks span{background:var(--bg2);border-radius:6px;padding:4px 10px;font-size:14px}
+.alt .weeks span{background:var(--card)}
+.stress{margin:0 0 12px}
+.db{position:relative;height:22px;margin-top:4px;background:linear-gradient(90deg,var(--trk),var(--trk)) center/100% 4px no-repeat}
+.db i{position:absolute;top:3px;width:16px;height:16px;border-radius:50%;transform:translateX(-50%)}
+.db .a{background:var(--win)}.db .b{background:var(--red)}
+.db em{position:absolute;top:9px;height:4px;background:var(--red);opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;background:#fff1c2;color:#5c4700}
+@media(prefers-color-scheme:dark){.chip{background:#3b3204;color:#ffe680}}
+.letra{border-left:4px solid var(--acc);padding:6px 12px;background:var(--bg2);border-radius:0 6px 6px 0;margin:0 0 12px}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600;cursor:pointer;background:var(--turf);color:#fff}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+/* mercado y calibración */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.hb{display:grid;grid-template-columns:120px minmax(0,1fr) 56px;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.hb .t{height:12px;background:var(--trk);border-radius:3px;overflow:hidden}
+.hb .t i{display:block;height:100%}
+.hb b{text-align:right}
+.verdict{margin-top:10px;font-weight:600}
+.ok{color:var(--win)}.no{color:var(--red)}
+.cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.calrow{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}
+.calrow .pair{display:grid;gap:3px}
+.calrow .t{height:10px;background:var(--trk);border-radius:3px;overflow:hidden}
+.calrow .t i{display:block;height:100%}
+.calrow small{font-size:13px}
+
+/* bitácora */
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 16px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+input,select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+textarea{min-height:64px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.msg{font-size:15px;margin-top:8px}
+#t-prev{max-height:220px;border-radius:8px;margin-top:8px;display:block}
+.hint{font-size:14px;color:var(--mute);margin-top:6px}
+.tk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.tk:last-child{border-bottom:1px solid var(--line)}
+.tk .d{font-weight:600}
+.tk .r{text-align:right}
+.tk .r b{font:700 22px "Barlow Condensed",sans-serif;display:block}
+.tk .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.tk .acts .btn{padding:8px 12px;min-height:40px;font-size:15px}
+.tk img{grid-column:1/-1;max-width:100%;max-height:360px;border-radius:8px}
+.tag{font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px;text-transform:none}
+.tag.ganada{background:var(--win);color:#fff}.tag.perdida{background:var(--red);color:#fff}
+.tag.pendiente{background:var(--acc);color:#3a2f00}.tag.anulada{background:var(--line);color:var(--ink)}
+.tag.modelo{background:var(--turf);color:#fff}.tag.corazonada{border:1px solid var(--line)}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.vs .num{font-size:30px}
+.pos{color:var(--win)}.neg{color:var(--red)}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:600px){
+  .row summary{grid-template-columns:minmax(0,1fr) 64px;grid-template-areas:"w p" "b b";gap:6px 10px}
+  .who{grid-area:w}.bar{grid-area:b}.pc{grid-area:p}
+  .hb{grid-template-columns:96px minmax(0,1fr) 48px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="turf band">
+  <div class="wrap">
+    <p class="kicker" id="kicker">Bonos NFL · cargando…</p>
+    <h1 id="hallazgo">Calculando probabilidades…</h1>
+    <p id="sub"></p>
+    <div class="field" id="field" aria-label="Probabilidad de cobrar esta semana, los cinco más probables"></div>
+    <div class="yards" aria-hidden="true"><span style="left:0">0%</span><span style="left:23%">25%</span><span style="left:46%">50%</span><span style="left:69%">75%</span><span style="left:92%">100%</span></div>
+    <div class="figs" id="figs"></div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Secciones">
+  <a href="#bonos">Bonos</a><a href="#mercado">Mercado</a><a href="#atina">¿Le atina?</a><a href="#bitacora">Mi bitácora</a>
+</nav>
+
+<main>
+  <section id="bonos" class="band">
+    <div class="wrap">
+      <h2>¿Qué se cumple primero?</h2>
+      <p class="lead">Cada barra es la probabilidad acumulada de cobrar el bono: el tramo amarillo es esta semana y los verdes, las que siguen. Toca un jugador para ver la capa Burry: datos de fondo, prueba de estrés y letra chiquita.</p>
+      <div class="seg" role="group" aria-label="Ordenar">
+        <button type="button" id="o-semana" aria-pressed="true">Esta semana</button>
+        <button type="button" id="o-final" aria-pressed="false">Al final</button>
+        <button type="button" id="o-valor" aria-pressed="false">Valor esperado</button>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div id="lista"></div>
+    </div>
+  </section>
+
+  <section id="mercado" class="band alt">
+    <div class="wrap">
+      <h2 id="m-titulo">Mercado contra modelo</h2>
+      <p class="lead" id="m-lead">El momio trae una probabilidad escondida. Solo hay ventaja si la del modelo es mayor por más del margen de seguridad; el monto sale de un cuarto de Kelly, para sobrevivir a una mala racha.</p>
+      <div class="cards" id="m-cards"></div>
+    </div>
+  </section>
+
+  <section id="atina" class="band">
+    <div class="wrap">
+      <h2 id="a-titulo">¿Le atina?</h2>
+      <p class="lead" id="a-lead"></p>
+      <div class="cal" id="a-cal"></div>
+    </div>
+  </section>
+
+  <section id="bitacora" class="band alt">
+    <div class="wrap">
+      <h2>Mi bitácora de tickets</h2>
+      <p class="lead">Lee tus tickets con el lector en Claude, descarga el CSV e impórtalo aquí; también puedes capturarlos a mano. Con el tiempo ves cuánto llevas de verdad y si las apuestas que respaldaba el modelo salen mejor que las corazonadas. Solo tú ves tus tickets.</p>
+      <p id="lector" hidden><a class="btn" id="lector-a" target="_blank" rel="noopener">Abrir el lector de tickets en Claude</a></p>
+
+      <div class="box" id="b-setup" hidden>
+        <h3>Falta conectar Supabase</h3>
+        <p>Llena <code>docs/config.js</code> con la URL y la anon key de tu proyecto (los pasos están en el README).</p>
+      </div>
+
+      <form class="box" id="login" hidden>
+        <label for="l-email">Tu correo</label>
+        <input id="l-email" type="email" autocomplete="email" required placeholder="tu@correo.com">
+        <div class="actions"><button class="btn" type="submit" id="l-btn">Mandarme el link para entrar</button></div>
+        <p class="msg" id="l-msg" role="status"></p>
+      </form>
+
+      <div id="app" hidden>
+        <div class="actions" style="margin:0 0 16px">
+          <span class="mute" id="me"></span>
+          <button class="btn" type="button" id="importar">Importar CSV</button>
+          <input id="imp-file" type="file" accept=".csv,text/csv" hidden>
+          <button class="btn sec" type="button" id="csv">Descargar CSV</button>
+          <button class="btn sec" type="button" id="salir">Salir</button>
+        </div>
+        <p class="msg" id="imp-msg" role="status" style="margin:-8px 0 16px"></p>
+        <div class="figs" id="resumen"></div>
+        <div class="vs" id="vs" style="margin:20px 0"></div>
+
+        <form class="box" id="tform" novalidate>
+          <h3 id="f-titulo">Nuevo ticket</h3>
+          <input type="hidden" id="t-id">
+          <label for="t-foto">Foto del ticket</label>
+          <input id="t-foto" type="file" accept="image/*" capture="environment">
+          <img id="t-prev" alt="Vista previa del ticket" hidden>
+          <div class="actions" id="leer-row"><button class="btn" type="button" id="t-leer" disabled>Leer ticket con Claude</button><span class="hint" id="t-leer-msg" role="status"></span></div>
+          <div class="grid2" style="margin-top:14px">
+            <div><label for="t-fecha">Fecha</label><input id="t-fecha" type="date" required></div>
+            <div><label for="t-casa">Casa o casino</label><input id="t-casa" type="text" placeholder="Caliente, Codere…"></div>
+            <div style="grid-column:1/-1"><label for="t-desc">Apuesta</label><input id="t-desc" type="text" required placeholder="Hunter Henry 6+ recepciones · NE @ KC"></div>
+            <div><label for="t-tipo">Tipo</label><select id="t-tipo"><option value="sencilla">Sencilla</option><option value="parlay">Parlay</option></select></div>
+            <div><label for="t-momio">Momio (americano)</label><input id="t-momio" type="number" inputmode="numeric" step="1" required placeholder="+590 o -110"></div>
+            <div><label for="t-monto">Monto apostado</label><input id="t-monto" type="number" inputmode="decimal" step="0.01" min="0" required placeholder="200"></div>
+            <div><label for="t-res">Resultado</label><select id="t-res"><option value="pendiente">Pendiente</option><option value="ganada">Ganada</option><option value="perdida">Perdida</option><option value="anulada">Anulada</option></select></div>
+            <div style="grid-column:1/-1"><label for="t-inc">¿Sobre qué del modelo?</label><select id="t-inc"></select></div>
+            <div><label for="t-origen">¿Por qué apostaste?</label><select id="t-origen"><option value="corazonada">Corazonada</option><option value="modelo">Lo respaldaba el modelo</option></select></div>
+            <div><label for="t-p">Probabilidad del modelo (%)</label><input id="t-p" type="number" inputmode="decimal" step="0.1" min="0" max="100" placeholder="opcional"></div>
+            <div><label for="t-folio">Folio</label><input id="t-folio" type="text"></div>
+            <div style="grid-column:1/-1"><label for="t-notas">Notas</label><textarea id="t-notas"></textarea></div>
+          </div>
+          <p class="hint" id="t-edge"></p>
+          <div class="actions">
+            <button class="btn" type="submit" id="t-save">Guardar ticket</button>
+            <button class="btn sec" type="button" id="t-clear">Limpiar</button>
+          </div>
+          <p class="msg" id="t-msg" role="status"></p>
+        </form>
+
+        <h3>Mis tickets</h3>
+        <div id="tickets"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="wrap" id="pie">
+    Datos públicos de nflverse. Metas y montos de bonos: Spotrac, Action Network, Dimers y Yahoo/Front Office Sports; revisa la letra chiquita antes de apostar. Esto es un juego entre amigos, no asesoría financiera.
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pct = (p, d = 0) => p == null || isNaN(p) ? "—" : (p * 100).toFixed(d) + "%";
+const nf = new Intl.NumberFormat("es-MX");
+const mx = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
+const usd = n => n == null ? "—" : Math.abs(n) >= 1e6 ? "$" + (n / 1e6).toFixed(2).replace(/\.?0+$/, "") + "M" : "$" + Math.round(n / 1e3) + "K";
+const dec = m => m > 0 ? 1 + m / 100 : 1 + 100 / -m;
+const impl = m => m > 0 ? 100 / (m + 100) : -m / (-m + 100);
+const UNI = { receiving_yards: "yds", rushing_yards: "yds", scrimmage_yards: "yds", receptions: "recepciones", receiving_tds: "TD", rushing_tds: "TD", def_sacks: "capturas" };
+const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const BALL = '<svg viewBox="0 0 30 20" aria-hidden="true"><ellipse cx="15" cy="10" rx="14" ry="9" fill="#7a3e1d"/><path d="M4 10 Q15 4 26 10" fill="none" stroke="#5a2c13" stroke-width="1.5"/><path d="M9 10h12M11 8v4M14 8v4M17 8v4M20 8v4" stroke="#fff" stroke-width="1.4"/></svg>';
+
+let M = null, orden = "semana";
+const activos = () => M.incentivos.filter(i => i.p_final < 1 && (i.p_por_semana || []).length);
+const p0 = i => (i.p_por_semana || [])[0] ?? (i.p_final >= 1 ? 1 : 0);
+
+function header() {
+  const act = activos();
+  const top = [...act].sort((a, b) => p0(b) - p0(a));
+  const f = new Date(M.generado).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Mexico_City" });
+  $("#kicker").textContent = `Bonos NFL ${M.temporada} · semana ${M.semana}`;
+  const t = top[0];
+  if (t) {
+    $("#hallazgo").textContent = `${t.jugador} es el más probable esta semana: ${pct(p0(t))}`;
+    $("#sub").textContent = `Le faltan ${nf.format(t.falta)} ${UNI[t.stat] || ""} para ${t.meta}. Datos hasta la semana ${M.datos_hasta}, ${nf.format(M.sims)} simulaciones por bono · actualizado ${f}`;
+  } else {
+    $("#hallazgo").textContent = "Terminó la temporada regular";
+    $("#sub").textContent = `Actualizado ${f}`;
+  }
+  $("#field").innerHTML = top.slice(0, 5).map(i => {
+    const x = Math.max(3, Math.min(92 * p0(i), 89));
+    return `<div class="lane"><span class="nm">${esc(i.jugador)} · ${esc(i.meta)}</span><span class="ball" style="left:${x.toFixed(1)}%">${BALL}<b>${pct(p0(i))}</b></span></div>`;
+  }).join("") || '<div class="lane"><span class="nm">Sin bonos en juego</span></div>';
+  const ve = act.reduce((s, i) => s + (i.valor_esperado || 0), 0);
+  const seguros = act.filter(i => i.p_final >= 0.9).length;
+  const fragil = [...act].sort((a, b) => (b.fragilidad || 0) - (a.fragilidad || 0))[0];
+  $("#figs").innerHTML = [
+    [`${act.length}`, "bonos en juego"],
+    [usd(ve), "valor esperado real (sin el titular inflado)"],
+    [`${seguros} de ${act.length}`, "con 90% o más de cobrar"],
+    fragil ? [esc(fragil.jugador.split(" ").slice(-1)[0]), `el más frágil: pierde ${Math.round(fragil.fragilidad * 100)} pts en la prueba de estrés`] : null
+  ].filter(Boolean).map(([n, l]) => `<div class="fig"><span class="num">${n}</span><small>${l}</small></div>`).join("");
+}
+
+function lista() {
+  const key = { semana: p0, final: i => i.p_final, valor: i => i.valor_esperado ?? -1 }[orden];
+  const arr = [...M.incentivos].sort((a, b) => key(b) - key(a));
+  const sems = arr.find(i => (i.semanas || []).length)?.semanas || [];
+  $("#legend").innerHTML = sems.map((s, k) => `<span><i class="s${Math.min(k, 3) + 1}"></i>${k ? "sem " + s : "esta semana (" + s + ")"}</span>`).join("");
+  $("#lista").innerHTML = arr.map(fila).join("");
+}
+
+function fila(i) {
+  const ps = i.p_por_semana || [];
+  let prev = 0;
+  const segs = ps.map((p, k) => { const w = Math.max(0, p - prev); prev = p; return `<span class="s s${Math.min(k, 3) + 1}" style="width:${(w * 100).toFixed(1)}%"></span>`; }).join("");
+  const done = i.p_final >= 1, uni = UNI[i.stat] || "";
+  const sub = done ? "ya lo cobró" : ps.length ? `faltan ${nf.format(i.falta)} ${uni}` : "sin partidos restantes";
+  const fx = i.factor_rival;
+  const det = done || !ps.length ? `<div class="det"><p>${esc(i.alertas || "")}</p></div>` : `<div class="det">
+    <dl class="facts">
+      <div><dt>Lleva</dt><dd>${nf.format(i.lleva)} ${uni}</dd></div>
+      <div><dt>Promedio por juego</dt><dd>${nf.format(i.prom_juego)}</dd></div>
+      <div><dt>Juegos en que le alcanzó</dt><dd>${pct(i.pct_juegos_bastan)}</dd></div>
+      <div><dt>Rival semana ${M.semana}</dt><dd>${esc(i.rival_sem)}${fx ? ` · ${fx >= 1 ? "permite más" : "permite menos"} (×${fx})` : ""}</dd></div>
+      <div><dt>Paga según el titular</dt><dd>${usd(i.paga_titular)}</dd></div>
+      <div><dt>Gana de más en realidad</dt><dd>${usd(i.paga_incremental)}</dd></div>
+      <div><dt>Valor esperado</dt><dd>${usd(i.valor_esperado)}</dd></div>
+      <div><dt>Semana más probable</dt><dd>${i.semana_probable ? "semana " + i.semana_probable : "quizá no llega"}</dd></div>
+    </dl>
+    <div class="weeks">${(i.semanas || []).map((s, k) => `<span>Sem ${s}: <b>${pct(ps[k])}</b></span>`).join("")}</div>
+    <div class="stress"><small>Prueba de estrés (doble riesgo de lesión y 50% de descanso en la semana 18): ${pct(i.p_final)} → ${pct(i.p_estres)}</small>
+      <div class="db" role="img" aria-label="De ${pct(i.p_final)} a ${pct(i.p_estres)}"><em style="left:${i.p_estres * 100}%;width:${Math.max(0, i.p_final - i.p_estres) * 100}%"></em><i class="b" style="left:${i.p_estres * 100}%"></i><i class="a" style="left:${i.p_final * 100}%"></i></div></div>
+    ${i.alertas ? `<div class="chips">${i.alertas.split("; ").map(a => `<span class="chip">${esc(a)}</span>`).join("")}</div>` : ""}
+    ${i.letra_chiquita ? `<p class="letra"><b>Letra chiquita:</b> ${esc(i.letra_chiquita)}</p>` : ""}
+    <p><small>Fuente del bono: ${esc(i.fuente)}</small></p>
+    <button class="btn sec apostar" type="button" data-v="b:${esc(i.clave)}">Anotar una apuesta sobre este bono</button>
+  </div>`;
+  return `<details class="row${done ? " done" : ""}"><summary>
+    <div class="who"><b>${esc(i.jugador)}</b><span class="tm">${esc(i.equipo)}</span><small>${esc(i.meta)} · ${sub}</small></div>
+    <div class="bar"><div class="trk" role="img" aria-label="Al final ${pct(i.p_final)}">${segs}</div></div>
+    <div class="pc"><b>${pct(i.p_final)}</b><small>${ps.length ? pct(ps[0]) + " esta sem." : ""}</small></div>
+  </summary>${det}</details>`;
+}
+
+function mercado() {
+  const ms = M.mercado || [], b = M.burry;
+  const pasan = ms.filter(m => m.pasa_margen).length;
+  $("#m-titulo").textContent = !ms.length ? "Mercado contra modelo" : pasan ? `${pasan} de ${ms.length} apuestas pasan el margen de seguridad` : `Ninguna apuesta pasa el margen de seguridad de ${Math.round(b.margen * 100)} pts`;
+  if (!ms.length) { $("#m-cards").innerHTML = '<p class="lead">Agrega momios en <code>modelo/incentivos.csv</code> (columnas mercado_*) y aquí aparece la comparación.</p>'; return; }
+  const bar = (l, p, c) => `<div class="hb"><span>${l}</span><span class="t"><i style="width:${p * 100}%;background:${c}"></i></span><b>${pct(p, 1)}</b></div>`;
+  $("#m-cards").innerHTML = ms.map(m => `<div class="card">
+    <h3>${esc(m.jugador)}</h3><p class="mute">${esc(m.apuesta)} · ${esc(m.casa)} ${esc(m.momio)}</p>
+    ${bar("La casa dice", m.p_mercado, "var(--mute)")}${bar("El modelo dice", m.p_modelo, "var(--turf)")}
+    <p class="verdict ${m.pasa_margen ? "ok" : "no"}">${m.pasa_margen
+      ? `Pasa el margen (+${(m.ventaja * 100).toFixed(1)} pts): ${mx.format(m.monto_sugerido)} de una banca de ${mx.format(b.banca)}`
+      : `Ventaja de ${(m.ventaja * 100).toFixed(1)} pts, menos que el margen de ${Math.round(b.margen * 100)}: Burry pasaría`}</p>
+    <small>Valor esperado: ${m.valor_esperado_x_peso >= 0 ? "+" : ""}${m.valor_esperado_x_peso.toFixed(2)} por cada peso apostado</small>
+  </div>`).join("");
+}
+
+function atina() {
+  const c = M.calibracion;
+  if (!c) { $("#a-lead").textContent = "Corre el workflow con la opción de re-calibrar para ver el backtest."; return; }
+  $("#a-titulo").textContent = `¿Le atina? Probado con ${nf.format(c.metas)} metas de ${c.temporada}`;
+  $("#a-lead").textContent = `Congelamos la temporada ${c.temporada} en las semanas ${c.cortes.join(", ")}, pronosticamos y comparamos con lo que pasó. La primera versión era demasiado optimista; con ${Math.round(c.p_falta * 100)}% de riesgo por partido quedó calibrada, también en semanas que no usó para ajustarse.`;
+  const rangos = [...new Set([...c.tabla_ingenuo, ...c.tabla_ajustado].map(r => r.rango))].sort((a, b) => parseFloat(a) - parseFloat(b));
+  const get = (t, r) => t.find(x => x.rango === r);
+  const filas = (t, color) => rangos.map(r => { const x = get(t, r); if (!x) return ""; return `<div class="calrow"><small>${esc(r)}<br>${nf.format(x.metas)} metas</small><div class="pair">
+      <span class="t"><i style="width:${x.modelo_dijo * 100}%;background:var(--mute)"></i></span>
+      <span class="t"><i style="width:${x.se_cumplio * 100}%;background:${color}"></i></span>
+      <small>dijo ${pct(x.modelo_dijo)} · pasó ${pct(x.se_cumplio)}</small></div></div>`; }).join("");
+  const br = [["Siempre el promedio", c.brier_tasa_base], ["Ritmo (sí/no)", c.brier_ritmo], ["Ingenuo (5%)", c.brier_ingenuo], [`Ajustado (${Math.round(c.p_falta * 100)}%)`, c.brier_ajustado]].filter(x => x[1] != null);
+  const mx_ = Math.max(...br.map(x => x[1]));
+  $("#a-cal").innerHTML = `
+    <div class="card"><h3>Primera versión: se pasaba de optimista</h3><p class="mute">Barra gris: lo que dijo. Barra de color: lo que pasó.</p>${filas(c.tabla_ingenuo, "var(--red)")}</div>
+    <div class="card"><h3>Versión ajustada: dice lo que pasa</h3><p class="mute">Si están parejas, el modelo está calibrado.</p>${filas(c.tabla_ajustado, "var(--win)")}</div>
+    <div class="card"><h3>Error de pronóstico (menos es mejor)</h3><p class="mute">Brier score: 0 sería perfecto.</p>
+      ${br.map(([l, v]) => `<div class="hb"><span>${l}</span><span class="t"><i style="width:${v / mx_ * 100}%;background:${l.startsWith("Ajustado") ? "var(--win)" : "var(--mute)"}"></i></span><b>${v.toFixed(3)}</b></div>`).join("")}
+      ${c.fuera_de_muestra ? `<p class="hint">Fuera de muestra (semanas ${c.fuera_de_muestra.cortes.join(" y ")}): ${c.fuera_de_muestra.ingenuo} → ${c.fuera_de_muestra.ajustado}.</p>` : ""}
+    </div>`;
+}
+
+function opcionesModelo() {
+  const bon = M.incentivos.filter(i => i.p_final < 1 && (i.p_por_semana || []).length).sort((a, b) => b.p_final - a.p_final);
+  $("#t-inc").innerHTML = '<option value="">Nada del modelo</option>' +
+    `<optgroup label="Bonos (prob. de cobrar al final)">${bon.map(i => `<option value="b:${esc(i.clave)}">${esc(i.jugador)} · ${esc(i.meta)} · ${pct(i.p_final)}</option>`).join("")}</optgroup>` +
+    ((M.mercado || []).length ? `<optgroup label="Apuestas con momio (prob. del modelo)">${M.mercado.map(m => `<option value="m:${esc(m.clave)}">${esc(m.jugador)} · ${esc(m.apuesta)} · ${pct(m.p_modelo, 1)}</option>`).join("")}</optgroup>` : "");
+}
+const probDe = v => {
+  if (!v || !M) return null;
+  const [t, clave] = [v.slice(0, 1), v.slice(2)];
+  if (t === "b") return M.incentivos.find(i => i.clave === clave)?.p_final ?? null;
+  return (M.mercado || []).find(m => m.clave === clave)?.p_modelo ?? null;
+};
+
+function pintarModelo() {
+  header(); lista(); mercado(); atina(); opcionesModelo();
+}
+
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  orden = b.id.slice(2);
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  if (M) lista();
+}));
+
+fetch("data/modelo.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(d => { M = d; pintarModelo(); })
+  .catch(e => { $("#hallazgo").textContent = "No se pudieron cargar los datos del modelo"; $("#sub").textContent = String(e); });
+
+/* ---------------- Bitácora (Supabase) ---------------- */
+const CFG = window.CONFIG || {};
+let sb = null, user = null, tickets = [], fotoBlob = null, fotoSubida = null;
+
+const neto = t => t.resultado === "ganada" ? t.monto * (dec(t.momio) - 1) : t.resultado === "perdida" ? -t.monto : 0;
+function stats(ts) {
+  const res = ts.filter(t => t.resultado === "ganada" || t.resultado === "perdida");
+  const apostado = res.reduce((s, t) => s + +t.monto, 0);
+  const n = res.reduce((s, t) => s + neto(t), 0);
+  const g = res.filter(t => t.resultado === "ganada").length;
+  return { n: res.length, apostado, neto: n, roi: apostado ? n / apostado : null, g, p: res.length - g };
+}
+const signo = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
+
+function resumen() {
+  const s = stats(tickets);
+  const pend = tickets.filter(t => t.resultado === "pendiente");
+  const enJuego = pend.reduce((a, t) => a + +t.monto, 0);
+  $("#resumen").innerHTML = [
+    [`<span class="${signo(s.neto)}">${s.neto >= 0 ? "+" : ""}${mx.format(s.neto)}</span>`, `neto en ${s.n} apuestas resueltas`],
+    [s.roi == null ? "—" : `<span class="${signo(s.roi)}">${(s.roi * 100).toFixed(1)}%</span>`, `rendimiento sobre ${mx.format(s.apostado)} apostados`],
+    [`${s.g}-${s.p}`, "ganadas y perdidas"],
+    [`${pend.length}`, `pendientes (${mx.format(enJuego)} en juego)`]
+  ].map(([n, l]) => `<div class="fig"><span class="num">${n}</span><small>${l}</small></div>`).join("");
+  const grupo = (nombre, ts) => {
+    const x = stats(ts);
+    const conP = ts.filter(t => t.p_modelo != null && (t.resultado === "ganada" || t.resultado === "perdida"));
+    const cal = conP.length ? `<p class="hint">El modelo les daba ${pct(conP.reduce((a, t) => a + +t.p_modelo, 0) / conP.length)} en promedio; ganaste ${pct(conP.filter(t => t.resultado === "ganada").length / conP.length)} (${conP.length} ticket${conP.length === 1 ? "" : "s"}).</p>` : "";
+    return `<div class="card"><h3>${nombre}</h3>
+      <span class="num ${signo(x.neto)}">${x.roi == null ? "—" : (x.roi * 100).toFixed(1) + "%"}</span>
+      <small>rendimiento · ${x.g}-${x.p} · neto ${x.neto >= 0 ? "+" : ""}${mx.format(x.neto)}</small>${cal}</div>`;
+  };
+  $("#vs").innerHTML = grupo("Respaldadas por el modelo", tickets.filter(t => t.origen === "modelo")) + grupo("Corazonadas", tickets.filter(t => t.origen !== "modelo"));
+}
+
+function listaTickets() {
+  if (!tickets.length) { $("#tickets").innerHTML = '<p class="mute">Todavía no hay tickets. Sube el primero con el formulario de arriba.</p>'; return; }
+  $("#tickets").innerHTML = tickets.map(t => {
+    const pi = impl(t.momio), v = neto(t);
+    const edge = t.p_modelo != null ? ` · modelo ${pct(+t.p_modelo, 1)} vs casa ${pct(pi, 1)}` : ` · la casa implica ${pct(pi, 1)}`;
+    return `<div class="tk" data-id="${esc(t.id)}">
+      <div><span class="tag ${esc(t.resultado)}">${esc(t.resultado)}</span> <span class="tag ${t.origen === "modelo" ? "modelo" : "corazonada"}">${t.origen === "modelo" ? "modelo" : "corazonada"}</span>
+        <div class="d">${esc(t.descripcion)}</div>
+        <small>${esc(t.fecha)}${t.casa ? " · " + esc(t.casa) : ""}${t.tipo === "parlay" ? " · parlay" : ""} · ${t.momio > 0 ? "+" : ""}${esc(t.momio)}${edge}</small></div>
+      <div class="r"><b class="${signo(v)}">${t.resultado === "pendiente" ? mx.format(t.monto) : (v >= 0 ? "+" : "") + mx.format(v)}</b><small>${t.resultado === "pendiente" ? "apostado" : "de " + mx.format(t.monto)}</small></div>
+      <div class="acts">
+        ${t.resultado === "pendiente" ? `<button class="btn" data-a="ganada">Ganó</button><button class="btn red" data-a="perdida">Perdió</button><button class="btn sec" data-a="anulada">Anulada</button>` : ""}
+        <button class="btn sec" data-a="editar">Editar</button>
+        ${t.foto_path ? `<button class="btn sec" data-a="foto">Ver foto</button>` : ""}
+        <button class="btn sec" data-a="borrar">Borrar</button>
+      </div></div>`;
+  }).join("");
+}
+
+async function cargarTickets() {
+  const { data, error } = await sb.from("tickets").select("*").order("fecha", { ascending: false }).order("creado", { ascending: false });
+  if (error) { $("#tickets").textContent = "No se pudieron cargar los tickets: " + error.message; return; }
+  tickets = (data || []).map(t => ({ ...t, monto: +t.monto, momio: +t.momio, p_modelo: t.p_modelo == null ? null : +t.p_modelo }));
+  resumen(); listaTickets();
+}
+
+function limpiar() {
+  $("#tform").reset(); $("#t-id").value = ""; $("#t-fecha").value = hoy();
+  $("#t-prev").hidden = true; $("#t-prev").removeAttribute("src"); fotoBlob = null; fotoSubida = null;
+  $("#t-leer").disabled = true; $("#t-leer-msg").textContent = ""; $("#t-edge").textContent = "";
+  $("#f-titulo").textContent = "Nuevo ticket"; $("#t-save").textContent = "Guardar ticket";
+}
+
+function edge() {
+  const m = parseInt($("#t-momio").value, 10), p = parseFloat($("#t-p").value);
+  if (!(m >= 100 || m <= -100)) { $("#t-edge").textContent = ""; return; }
+  const pi = impl(m);
+  let txt = `La casa implica ${pct(pi, 1)}; si ganas, cobras ${dec(m).toFixed(2)} veces lo apostado.`;
+  if (!isNaN(p)) { const v = p / 100 - pi; txt += ` El modelo dice ${p.toFixed(1)}%: ${v >= 0 ? "ventaja de +" : "desventaja de "}${(v * 100).toFixed(1)} pts${v >= (M?.burry?.margen ?? .05) ? ", pasa el margen de seguridad." : "."}`; }
+  $("#t-edge").textContent = txt;
+}
+
+async function comprimir(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
+  } catch { return file; }
+}
+const aBase64 = blob => new Promise((ok, mal) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1]); fr.onerror = mal; fr.readAsDataURL(blob); });
+
+function prellenar(d) {
+  const set = (id, v) => { if (v !== null && v !== undefined && v !== "") $(id).value = v; };
+  set("#t-fecha", d.fecha); set("#t-casa", d.casa); set("#t-folio", d.folio); set("#t-desc", d.descripcion);
+  if (d.tipo === "parlay" || d.tipo === "sencilla") $("#t-tipo").value = d.tipo;
+  set("#t-momio", Number.isFinite(+d.momio) && d.momio !== null ? Math.round(+d.momio) : null);
+  set("#t-monto", Number.isFinite(+d.monto) && d.monto !== null ? +d.monto : null);
+  if (["pendiente", "ganada", "perdida", "anulada"].includes(d.resultado)) $("#t-res").value = d.resultado;
+  edge();
+}
+
+async function subirFoto() {
+  if (!fotoBlob) return null;
+  if (fotoSubida) return fotoSubida;
+  const path = `${user.id}/${crypto.randomUUID()}.jpg`;
+  const { error } = await sb.storage.from("tickets").upload(path, fotoBlob, { contentType: "image/jpeg", upsert: false });
+  if (error) throw new Error("No se pudo subir la foto: " + error.message);
+  fotoSubida = path;
+  return path;
+}
+
+function verApp(on) {
+  $("#app").hidden = !on; $("#login").hidden = on;
+  if (on) { $("#me").textContent = user?.email ? `Sesión: ${user.email}` : ""; limpiar(); cargarTickets(); }
+}
+
+async function iniciar() {
+  if (!CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY) { $("#b-setup").hidden = false; return; }
+  if (!window.supabase?.createClient) { $("#b-setup").hidden = false; $("#b-setup").querySelector("p").textContent = "No cargó la librería de Supabase; revisa tu conexión y recarga."; return; }
+  sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+  if (CFG.LEER_TICKETS === false) $("#leer-row").hidden = true;
+  const { data } = await sb.auth.getSession();
+  user = data?.session?.user || null;
+  verApp(!!user);
+  sb.auth.onAuthStateChange((_e, session) => {
+    const nuevo = session?.user || null;
+    if ((nuevo?.id || null) !== (user?.id || null)) { user = nuevo; verApp(!!user); }
+  });
+}
+
+$("#login").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("#l-email").value.trim();
+  if (!email) return;
+  $("#l-btn").disabled = true; $("#l-msg").textContent = "Enviando…";
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
+  $("#l-btn").disabled = false;
+  $("#l-msg").textContent = error ? "No se pudo enviar: " + error.message : `Listo. Abre el link que llegó a ${email} desde este mismo navegador.`;
+});
+$("#salir").addEventListener("click", async () => { await sb.auth.signOut(); user = null; tickets = []; verApp(false); });
+
+$("#t-foto").addEventListener("change", async e => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  fotoBlob = await comprimir(f); fotoSubida = null;
+  const url = URL.createObjectURL(fotoBlob);
+  $("#t-prev").src = url; $("#t-prev").hidden = false;
+  $("#t-leer").disabled = false; $("#t-leer-msg").textContent = "";
+});
+$("#t-leer").addEventListener("click", async () => {
+  if (!fotoBlob) return;
+  $("#t-leer").disabled = true; $("#t-leer-msg").textContent = "Leyendo el ticket…";
+  try {
+    const { data, error } = await sb.functions.invoke("leer-ticket", { body: { imagen: await aBase64(fotoBlob), media_type: "image/jpeg" } });
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
+    prellenar(data || {});
+    $("#t-leer-msg").textContent = "Listo. Revisa los datos antes de guardar.";
+  } catch (err) {
+    $("#t-leer-msg").textContent = "No se pudo leer (" + (err?.message || err) + "). Llénalo a mano.";
+  } finally { $("#t-leer").disabled = false; }
+});
+$("#t-inc").addEventListener("change", () => {
+  const p = probDe($("#t-inc").value);
+  if (p != null) { $("#t-p").value = (p * 100).toFixed(1); $("#t-origen").value = "modelo"; }
+  edge();
+});
+["#t-momio", "#t-p"].forEach(id => $(id).addEventListener("input", edge));
+$("#t-clear").addEventListener("click", limpiar);
+
+$("#tform").addEventListener("submit", async e => {
+  e.preventDefault();
+  const momio = parseInt($("#t-momio").value, 10), monto = parseFloat($("#t-monto").value), p = parseFloat($("#t-p").value);
+  const desc = $("#t-desc").value.trim();
+  const err = !desc ? "Escribe la apuesta." : !(momio >= 100 || momio <= -100) ? "El momio americano va de +100 hacia arriba o de -100 hacia abajo." : !(monto > 0) ? "Pon el monto apostado." : (!isNaN(p) && (p < 0 || p > 100)) ? "La probabilidad va de 0 a 100." : "";
+  if (err) { $("#t-msg").textContent = err; return; }
+  $("#t-save").disabled = true; $("#t-msg").textContent = "Guardando…";
+  try {
+    const row = {
+      fecha: $("#t-fecha").value || hoy(), casa: $("#t-casa").value.trim() || null, folio: $("#t-folio").value.trim() || null,
+      descripcion: desc, tipo: $("#t-tipo").value, momio, monto, resultado: $("#t-res").value,
+      origen: $("#t-origen").value, incentivo: $("#t-inc").value || null, p_modelo: isNaN(p) ? null : +(p / 100).toFixed(4),
+      notas: $("#t-notas").value.trim() || null
+    };
+    const foto = await subirFoto();
+    if (foto) row.foto_path = foto;
+    const id = $("#t-id").value;
+    const q = id ? sb.from("tickets").update(row).eq("id", id) : sb.from("tickets").insert(row);
+    const { error } = await q;
+    if (error) throw new Error(error.message);
+    limpiar();
+    $("#t-msg").textContent = id ? "Ticket actualizado." : "Ticket guardado.";
+    await cargarTickets();
+  } catch (x) { $("#t-msg").textContent = "No se guardó: " + (x?.message || x); }
+  finally { $("#t-save").disabled = false; }
+});
+
+$("#tickets").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-a]");
+  if (!b) return;
+  const card = b.closest(".tk"), id = card.dataset.id, t = tickets.find(x => String(x.id) === id), a = b.dataset.a;
+  if (!t) return;
+  if (["ganada", "perdida", "anulada"].includes(a)) {
+    b.disabled = true;
+    const { error } = await sb.from("tickets").update({ resultado: a }).eq("id", id);
+    if (error) { b.disabled = false; b.textContent = "Error"; return; }
+    return cargarTickets();
+  }
+  if (a === "editar") {
+    limpiar();
+    $("#t-id").value = t.id; $("#t-fecha").value = t.fecha; $("#t-casa").value = t.casa || ""; $("#t-folio").value = t.folio || "";
+    $("#t-desc").value = t.descripcion; $("#t-tipo").value = t.tipo; $("#t-momio").value = t.momio; $("#t-monto").value = t.monto;
+    $("#t-res").value = t.resultado; $("#t-origen").value = t.origen;
+    $("#t-inc").value = [...$("#t-inc").options].some(o => o.value === t.incentivo) ? t.incentivo : "";
+    $("#t-p").value = t.p_modelo == null ? "" : (t.p_modelo * 100).toFixed(1); $("#t-notas").value = t.notas || "";
+    $("#f-titulo").textContent = "Editar ticket"; $("#t-save").textContent = "Guardar cambios";
+    edge(); $("#tform").scrollIntoView({ behavior: "smooth" }); $("#t-desc").focus({ preventScroll: true });
+    return;
+  }
+  if (a === "foto") {
+    const { data, error } = await sb.storage.from("tickets").createSignedUrl(t.foto_path, 3600);
+    if (error || !data?.signedUrl) { b.textContent = "No se pudo abrir"; return; }
+    const img = document.createElement("img"); img.alt = "Foto del ticket"; img.src = data.signedUrl;
+    card.appendChild(img); b.remove();
+    return;
+  }
+  if (a === "borrar") {
+    if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "¿Seguro? Toca otra vez"; b.classList.add("red"); return; }
+    b.disabled = true;
+    const { error } = await sb.from("tickets").delete().eq("id", id);
+    if (error) { b.textContent = "Error al borrar"; return; }
+    if (t.foto_path) await sb.storage.from("tickets").remove([t.foto_path]);
+    return cargarTickets();
+  }
+});
+
+document.addEventListener("click", e => {
+  const b = e.target.closest(".apostar");
+  if (!b) return;
+  const v = b.dataset.v;
+  if ([...$("#t-inc").options].some(o => o.value === v)) { $("#t-inc").value = v; $("#t-inc").dispatchEvent(new Event("change")); }
+  $("#bitacora").scrollIntoView({ behavior: "smooth" });
+});
+
+$("#csv").addEventListener("click", () => {
+  const cols = ["fecha", "casa", "folio", "descripcion", "tipo", "momio", "monto", "resultado", "origen", "incentivo", "p_modelo", "notas"];
+  const q = v => { const s = String(v ?? ""); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const csv = [cols.concat(["neto", "prob_implicita", "ref"]).join(","), ...tickets.map(t => cols.map(c => q(t[c])).concat([neto(t).toFixed(2), impl(t.momio).toFixed(4), q(t.ref)]).join(","))].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `bitacora-tickets-${hoy()}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+});
+
+function parseCSV(txt) {
+  txt = txt.replace(/^\ufeff/, "");
+  const filas = []; let fila = [], campo = "", comillas = false;
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (comillas) { if (c === '"') { if (txt[i + 1] === '"') { campo += '"'; i++; } else comillas = false; } else campo += c; }
+    else if (c === '"') comillas = true;
+    else if (c === ",") { fila.push(campo); campo = ""; }
+    else if (c === "\n") { fila.push(campo); filas.push(fila); fila = []; campo = ""; }
+    else if (c !== "\r") campo += c;
+  }
+  if (campo !== "" || fila.length) { fila.push(campo); filas.push(fila); }
+  return filas.filter(f => f.some(x => x.trim() !== ""));
+}
+
+$("#importar").addEventListener("click", () => $("#imp-file").click());
+$("#imp-file").addEventListener("change", async e => {
+  const f = e.target.files?.[0]; e.target.value = "";
+  if (!f) return;
+  const msg = $("#imp-msg"); msg.textContent = "Importando…"; $("#importar").disabled = true;
+  try {
+    const filas = parseCSV(await f.text());
+    if (filas.length < 2) throw new Error("el archivo no trae tickets");
+    const cab = filas[0].map(h => h.trim().toLowerCase()), ix = n => cab.indexOf(n);
+    if (ix("descripcion") < 0 || ix("momio") < 0 || ix("monto") < 0) throw new Error("no reconozco las columnas; usa el CSV del lector de tickets");
+    const val = (r, n) => ix(n) < 0 ? "" : String(r[ix(n)] ?? "").trim();
+    const porRef = new Map(tickets.filter(t => t.ref).map(t => [t.ref, t]));
+    const clave = t => [t.fecha, t.descripcion, +t.monto, +t.momio].join("|");
+    const yaEstan = new Set(tickets.map(clave));
+    const nuevos = [], cambios = [], malas = [];
+    let iguales = 0;
+    filas.slice(1).forEach((r, k) => {
+      const res = val(r, "resultado");
+      const row = {
+        fecha: val(r, "fecha") || hoy(), casa: val(r, "casa") || null, folio: val(r, "folio") || null, descripcion: val(r, "descripcion"),
+        tipo: val(r, "tipo") === "parlay" ? "parlay" : "sencilla", momio: parseInt(val(r, "momio"), 10), monto: parseFloat(val(r, "monto")),
+        resultado: ["pendiente", "ganada", "perdida", "anulada"].includes(res) ? res : "pendiente",
+        origen: val(r, "origen") === "modelo" ? "modelo" : "corazonada", notas: val(r, "notas") || null
+      };
+      if (val(r, "incentivo")) row.incentivo = val(r, "incentivo");
+      const p = parseFloat(val(r, "p_modelo")); if (!isNaN(p) && p >= 0 && p <= 1) row.p_modelo = p;
+      const ref = val(r, "ref") || null;
+      if (!row.descripcion || !(row.momio >= 100 || row.momio <= -100) || !(row.monto > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(row.fecha)) { malas.push(k + 2); return; }
+      if (ref && porRef.has(ref)) {
+        const t = porRef.get(ref), patch = {};
+        for (const [c, v] of Object.entries(row)) if (String(t[c] ?? "") !== String(v ?? "")) patch[c] = v;
+        if (Object.keys(patch).length) cambios.push([t.id, patch]); else iguales++;
+      } else if (!ref && yaEstan.has(clave(row))) iguales++;
+      else { nuevos.push(ref ? { ...row, ref } : row); yaEstan.add(clave(row)); if (ref) porRef.set(ref, row); }
+    });
+    if (nuevos.length) { const { error } = await sb.from("tickets").insert(nuevos); if (error) throw new Error(error.message); }
+    for (const [id, patch] of cambios) { const { error } = await sb.from("tickets").update(patch).eq("id", id); if (error) throw new Error(error.message); }
+    msg.textContent = `Listo: ${nuevos.length} nuevos, ${cambios.length} actualizados, ${iguales} sin cambios${malas.length ? `. No pude leer la${malas.length > 1 ? "s filas" : " fila"} ${malas.join(", ")}` : ""}.`;
+    await cargarTickets();
+  } catch (x) { msg.textContent = "No se importó: " + (x?.message || x); }
+  finally { $("#importar").disabled = false; }
+});
+
+if (/^https:\/\/claude\.ai\//.test(CFG.LECTOR_URL || "")) { $("#lector-a").href = CFG.LECTOR_URL; $("#lector").hidden = false; }
+$("#t-fecha").value = hoy();
+iniciar().catch(e => { $("#b-setup").hidden = false; $("#b-setup").querySelector("p").textContent = "Error al conectar con Supabase: " + (e?.message || e); });
+}
+</script>
+</body>
+</html>
