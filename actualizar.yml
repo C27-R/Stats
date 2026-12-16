@@ -1,0 +1,58 @@
+# Corre el modelo y actualiza la página.
+# Martes a viernes a las 9:00 de la Ciudad de México (15:00 UTC):
+#   - martes: ya están las estadísticas de la jornada (incluido el lunes por la noche)
+#   - miércoles a viernes: se va actualizando el reporte de lesiones
+# También se puede correr a mano desde la pestaña Actions ("Run workflow").
+name: Actualizar modelo
+
+on:
+  schedule:
+    - cron: "0 15 * * 2-5"
+  workflow_dispatch:
+    inputs:
+      backtest:
+        description: "¿Re-calibrar con la temporada pasada antes de pronosticar? (~1 min extra)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-modelo
+  cancel-in-progress: false
+
+jobs:
+  correr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: modelo/requirements.txt
+
+      - name: Instalar dependencias
+        run: pip install -r modelo/requirements.txt
+
+      - name: Re-calibrar (opcional)
+        if: ${{ inputs.backtest }}
+        run: python modelo/modelo_bonos_nfl.py --backtest
+
+      - name: Correr el modelo
+        run: python modelo/modelo_bonos_nfl.py --web docs/data
+
+      - name: Guardar resultados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs/data modelo/calibracion.json
+          if git diff --cached --quiet; then
+            echo "Sin cambios."
+          else
+            git commit -m "Actualiza probabilidades $(date -u +%Y-%m-%d)"
+            git push
+          fi
