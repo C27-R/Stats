@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-24T20:25+00:00",
+ "generado": "2026-12-25T20:21+00:00",
  "temporada": 2026,
  "semana": 16,
  "datos_hasta": 15,
@@ -37,7 +37,7 @@
    "pct_juegos_bastan": 1.0,
    "juegos_rest": 3,
    "rival_sem": "CHI",
-   "factor_rival": 1.05,
+   "factor_rival": 1.06,
    "p_sem16": 0.851,
    "p_sem17": 0.911,
    "p_sem18": 0.948,
@@ -77,7 +77,7 @@
    "rival_sem": "CHI",
    "factor_rival": 1.01,
    "p_sem16": 0.461,
-   "p_sem17": 0.649,
+   "p_sem17": 0.648,
    "p_sem18": 0.777,
    "semanas": [
     16,
@@ -86,14 +86,14 @@
    ],
    "p_por_semana": [
     0.461,
-    0.649,
+    0.648,
     0.777
    ],
    "p_final": 0.777,
-   "p_estres": 0.68,
-   "fragilidad": 0.097,
+   "p_estres": 0.684,
+   "fragilidad": 0.093,
    "semana_probable": 17,
-   "valor_esperado": 310700,
+   "valor_esperado": 310740,
    "alertas": ""
   },
   {
@@ -115,8 +115,8 @@
    "rival_sem": "CHI",
    "factor_rival": 0.98,
    "p_sem16": 0.751,
-   "p_sem17": 0.885,
-   "p_sem18": 0.932,
+   "p_sem17": 0.884,
+   "p_sem18": 0.931,
    "semanas": [
     16,
     17,
@@ -124,14 +124,14 @@
    ],
    "p_por_semana": [
     0.751,
-    0.885,
-    0.932
+    0.884,
+    0.931
    ],
-   "p_final": 0.932,
+   "p_final": 0.931,
    "p_estres": 0.897,
-   "fragilidad": 0.035,
+   "fragilidad": 0.034,
    "semana_probable": 16,
-   "valor_esperado": 326218,
+   "valor_esperado": 325798,
    "alertas": ""
   },
   {
@@ -170,24 +170,24 @@
    "juegos_rest": 3,
    "rival_sem": "LV",
    "factor_rival": 1.09,
-   "p_sem16": 0.498,
-   "p_sem17": 0.705,
-   "p_sem18": 0.809,
+   "p_sem16": 0.503,
+   "p_sem17": 0.707,
+   "p_sem18": 0.811,
    "semanas": [
     16,
     17,
     18
    ],
    "p_por_semana": [
-    0.498,
-    0.705,
-    0.809
+    0.503,
+    0.707,
+    0.811
    ],
-   "p_final": 0.809,
-   "p_estres": 0.729,
+   "p_final": 0.811,
+   "p_estres": 0.73,
    "fragilidad": 0.081,
-   "semana_probable": 17,
-   "valor_esperado": 607088,
+   "semana_probable": 16,
+   "valor_esperado": 608212,
    "alertas": "el promedio engaña: solo 57% de sus juegos alcanzan"
   },
   {
@@ -226,7 +226,7 @@
    "juegos_rest": 3,
    "rival_sem": "NYJ",
    "factor_rival": 1.03,
-   "p_sem16": 0.828,
+   "p_sem16": 0.829,
    "p_sem17": 0.906,
    "p_sem18": 0.943,
    "semanas": [
@@ -235,7 +235,7 @@
     18
    ],
    "p_por_semana": [
-    0.828,
+    0.829,
     0.906,
     0.943
    ],
@@ -299,25 +299,25 @@
    "pct_juegos_bastan": 0.5,
    "juegos_rest": 3,
    "rival_sem": "DET",
-   "factor_rival": 1.52,
-   "p_sem16": 0.497,
-   "p_sem17": 0.641,
-   "p_sem18": 0.733,
+   "factor_rival": 1.51,
+   "p_sem16": 0.498,
+   "p_sem17": 0.638,
+   "p_sem18": 0.74,
    "semanas": [
     16,
     17,
     18
    ],
    "p_por_semana": [
-    0.497,
-    0.641,
-    0.733
+    0.498,
+    0.638,
+    0.74
    ],
-   "p_final": 0.733,
-   "p_estres": 0.654,
-   "fragilidad": 0.079,
+   "p_final": 0.74,
+   "p_estres": 0.656,
+   "fragilidad": 0.084,
    "semana_probable": 17,
-   "valor_esperado": 549638,
+   "valor_esperado": 554888,
    "alertas": ""
   },
   {
@@ -338,24 +338,24 @@
    "juegos_rest": 3,
    "rival_sem": "DET",
    "factor_rival": 1.15,
-   "p_sem16": 0.33,
-   "p_sem17": 0.646,
-   "p_sem18": 0.799,
+   "p_sem16": 0.333,
+   "p_sem17": 0.651,
+   "p_sem18": 0.801,
    "semanas": [
     16,
     17,
     18
    ],
    "p_por_semana": [
-    0.33,
-    0.646,
-    0.799
+    0.333,
+    0.651,
+    0.801
    ],
-   "p_final": 0.799,
-   "p_estres": 0.664,
+   "p_final": 0.801,
+   "p_estres": 0.666,
    "fragilidad": 0.135,
    "semana_probable": 17,
-   "valor_esperado": 199662,
+   "valor_esperado": 200188,
    "alertas": "depende de la sem 18"
   },
   {
@@ -376,24 +376,24 @@
    "juegos_rest": 3,
    "rival_sem": "DET",
    "factor_rival": 1.16,
-   "p_sem16": 0.293,
-   "p_sem17": 0.627,
-   "p_sem18": 0.784,
+   "p_sem16": 0.292,
+   "p_sem17": 0.629,
+   "p_sem18": 0.78,
    "semanas": [
     16,
     17,
     18
    ],
    "p_por_semana": [
-    0.293,
-    0.627,
-    0.784
+    0.292,
+    0.629,
+    0.78
    ],
-   "p_final": 0.784,
-   "p_estres": 0.64,
-   "fragilidad": 0.144,
+   "p_final": 0.78,
+   "p_estres": 0.641,
+   "fragilidad": 0.138,
    "semana_probable": 17,
-   "valor_esperado": 196075,
+   "valor_esperado": 194988,
    "alertas": "depende de la sem 18"
   },
   {
@@ -414,24 +414,24 @@
    "juegos_rest": 3,
    "rival_sem": "CIN",
    "factor_rival": 0.97,
-   "p_sem16": 0.178,
-   "p_sem17": 0.596,
-   "p_sem18": 0.772,
+   "p_sem16": 0.188,
+   "p_sem17": 0.595,
+   "p_sem18": 0.77,
    "semanas": [
     16,
     17,
     18
    ],
    "p_por_semana": [
-    0.178,
-    0.596,
-    0.772
+    0.188,
+    0.595,
+    0.77
    ],
-   "p_final": 0.772,
-   "p_estres": 0.609,
-   "fragilidad": 0.163,
+   "p_final": 0.77,
+   "p_estres": 0.608,
+   "fragilidad": 0.162,
    "semana_probable": 17,
-   "valor_esperado": 289444,
+   "valor_esperado": 288788,
    "alertas": "depende de la sem 18; frágil ante lesión/descanso"
   },
   {
@@ -488,24 +488,24 @@
    "juegos_rest": 3,
    "rival_sem": "ARI",
    "factor_rival": 1.06,
-   "p_sem16": 0.191,
-   "p_sem17": 0.374,
-   "p_sem18": 0.564,
+   "p_sem16": 0.186,
+   "p_sem17": 0.368,
+   "p_sem18": 0.561,
    "semanas": [
     16,
     17,
     18
    ],
    "p_por_semana": [
-    0.191,
-    0.374,
-    0.564
+    0.186,
+    0.368,
+    0.561
    ],
-   "p_final": 0.564,
-   "p_estres": 0.415,
-   "fragilidad": 0.15,
+   "p_final": 0.561,
+   "p_estres": 0.417,
+   "fragilidad": 0.144,
    "semana_probable": 18,
-   "valor_esperado": 282175,
+   "valor_esperado": 280375,
    "alertas": "depende de la sem 18"
   },
   {
@@ -526,8 +526,8 @@
    "juegos_rest": 3,
    "rival_sem": "SF",
    "factor_rival": 0.92,
-   "p_sem16": 0.847,
-   "p_sem17": 0.907,
+   "p_sem16": 0.848,
+   "p_sem17": 0.908,
    "p_sem18": 0.944,
    "semanas": [
     16,
@@ -535,15 +535,15 @@
     18
    ],
    "p_por_semana": [
-    0.847,
-    0.907,
+    0.848,
+    0.908,
     0.944
    ],
    "p_final": 0.944,
-   "p_estres": 0.929,
-   "fragilidad": 0.015,
+   "p_estres": 0.928,
+   "fragilidad": 0.016,
    "semana_probable": 16,
-   "valor_esperado": 188790,
+   "valor_esperado": 188820,
    "alertas": ""
   },
   {
@@ -565,8 +565,8 @@
    "rival_sem": "MIN",
    "factor_rival": 0.78,
    "p_sem16": 0.019,
-   "p_sem17": 0.066,
-   "p_sem18": 0.146,
+   "p_sem17": 0.064,
+   "p_sem18": 0.145,
    "semanas": [
     16,
     17,
@@ -574,14 +574,14 @@
    ],
    "p_por_semana": [
     0.019,
-    0.066,
-    0.146
+    0.064,
+    0.145
    ],
-   "p_final": 0.146,
-   "p_estres": 0.087,
-   "fragilidad": 0.059,
+   "p_final": 0.145,
+   "p_estres": 0.09,
+   "fragilidad": 0.055,
    "semana_probable": null,
-   "valor_esperado": 73150,
+   "valor_esperado": 72325,
    "alertas": ""
   },
   {
@@ -621,8 +621,8 @@
    "rival_sem": "SF",
    "factor_rival": 1.12,
    "p_sem16": 0.579,
-   "p_sem17": 0.8,
-   "p_sem18": 0.885,
+   "p_sem17": 0.802,
+   "p_sem18": 0.887,
    "semanas": [
     16,
     17,
@@ -630,14 +630,14 @@
    ],
    "p_por_semana": [
     0.579,
-    0.8,
-    0.885
+    0.802,
+    0.887
    ],
-   "p_final": 0.885,
-   "p_estres": 0.811,
-   "fragilidad": 0.073,
+   "p_final": 0.887,
+   "p_estres": 0.81,
+   "fragilidad": 0.078,
    "semana_probable": 16,
-   "valor_esperado": 132705,
+   "valor_esperado": 133110,
    "alertas": ""
   },
   {
@@ -676,24 +676,24 @@
    "juegos_rest": 3,
    "rival_sem": "DAL",
    "factor_rival": 1.19,
-   "p_sem16": 0.327,
-   "p_sem17": 0.489,
-   "p_sem18": 0.606,
+   "p_sem16": 0.325,
+   "p_sem17": 0.486,
+   "p_sem18": 0.604,
    "semanas": [
     16,
     17,
     18
    ],
    "p_por_semana": [
-    0.327,
-    0.489,
-    0.606
+    0.325,
+    0.486,
+    0.604
    ],
-   "p_final": 0.606,
+   "p_final": 0.604,
    "p_estres": 0.512,
-   "fragilidad": 0.095,
+   "fragilidad": 0.093,
    "semana_probable": 18,
-   "valor_esperado": 75775,
+   "valor_esperado": 75538,
    "alertas": ""
   }
  ],
@@ -705,9 +705,9 @@
    "casa": "DraftKings",
    "momio": "+590",
    "p_mercado": 0.139,
-   "p_modelo": 0.166,
-   "ventaja": 0.027,
-   "valor_esperado_x_peso": 0.146,
+   "p_modelo": 0.168,
+   "ventaja": 0.029,
+   "valor_esperado_x_peso": 0.159,
    "pasa_margen": false,
    "monto_sugerido": 0
   }
